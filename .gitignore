@@ -1,0 +1,55 @@
+# Build outputs and local IDE state
+**/bin/
+**/obj/
+**/dist/
+**/.vs/
+**/.idea/
+**/.vscode/
+**/.codex*/
+**/.claude/
+**/.agents/
+**/__pycache__/
+*.user
+*.suo
+*.dll
+*.pdb
+*.log
+*.zip
+*.7z
+*.tmp
+*.bak
+*.blend[0-9]*
+.env
+.env.*
+
+# Unity regenerates these directories when opening the asset project
+**/[Ll]ibrary/
+**/[Tt]emp/
+**/[Ll]ogs/
+**/[Uu]ser[Ss]ettings/
+**/[Bb]uild/
+**/[Bb]uilds/
+**/[Oo]bj/
+**/[Mm]emoryCaptures/
+**/[Rr]ecordings/
+
+# Agent instructions, prompts, and private working notes
+**/.codex*/
+**/.claude/
+**/.agents/
+**/.agent/
+**/.cursor/
+**/.windsurf/
+**/AGENTS.md
+**/CLAUDE.md
+**/GEMINI.md
+**/HANDOFF*
+**/handoff*
+**/*[Pp]rompt*
+**/.mcp.json
+**/copilot-instructions.md
+
+# Local authoring notes
+Docs/
+Art/README_RU.md
+.editorconfig

@@ -1,0 +1,77 @@
+ManifestFileVersion: 0
+UnityVersion: 6000.0.81f1
+CRC: 1206257808
+Hashes:
+  AssetFileHash:
+    serializedVersion: 2
+    Hash: f065873ec73d0d77e1d50745a33f0118
+  TypeTreeHash:
+    serializedVersion: 2
+    Hash: 8a6d442ae1328fcd02d6f0fb7522c1c8
+  IncrementalBuildHash:
+    serializedVersion: 2
+    Hash: c1a370b3143bdc3796f58acd44c4f0c5
+HashAppended: 0
+ClassTypes:
+- Class: 1
+  Script: {instanceID: 0}
+- Class: 4
+  Script: {instanceID: 0}
+- Class: 21
+  Script: {instanceID: 0}
+- Class: 23
+  Script: {instanceID: 0}
+- Class: 28
+  Script: {instanceID: 0}
+- Class: 33
+  Script: {instanceID: 0}
+- Class: 43
+  Script: {instanceID: 0}
+- Class: 48
+  Script: {instanceID: 0}
+- Class: 83
+  Script: {instanceID: 0}
+SerializeReferenceClassIdentifiers: []
+Assets:
+- Assets/CR/Sounds/stomp.wav
+- Assets/CR/Fx/frost.png
+- Assets/CR/Fx/sword_icon.png
+- Assets/CR/Sounds/players_win.wav
+- Assets/CR/Sounds/frostmourne_hungers.wav
+- Assets/CR/Sounds/sword_swing.wav
+- Assets/CR/Sounds/superjump.wav
+- Assets/CR/Fx/ice.png
+- Assets/CR/Fx/spark.png
+- Assets/CR/Sounds/crit_off.wav
+- Assets/CR/Sounds/slam.wav
+- Assets/CR/Sounds/wrath_ready.wav
+- Assets/CR/Sounds/kingfrost_greet_2.wav
+- Assets/CR/Sounds/shatter_wave.wav
+- Assets/CR/Materials/fx_glow.mat
+- Assets/CR/Sounds/sword_hum.ogg
+- Assets/CR/Materials/fx_alpha.mat
+- Assets/CR/Sounds/crit_on.wav
+- Assets/CR/Sounds/sword_hit.wav
+- Assets/CR/Sounds/wrath_hit.wav
+- Assets/CR/Fx/core.png
+- Assets/CR/Materials/fx_ice.mat
+- Assets/CR/Fx/noise.png
+- Assets/CR/Sounds/charge_hit.wav
+- Assets/CR/Fx/smoke.png
+- Assets/CR/Sounds/charge_dash.wav
+- Assets/CR/Fx/ring.png
+- Assets/CR/Sounds/ready_tick.wav
+- Assets/CR/Fx/bolt.png
+- Assets/CR/Sounds/charge_prep.wav
+- Assets/CR/Sounds/crusher_win.wav
+- Assets/CR/Sounds/shatter.wav
+- Assets/CR/Prefabs/crusher.kingfrost.helmet.prefab
+- Assets/CR/Sounds/crit_hit.wav
+- Assets/CR/Sounds/touchdown.wav
+- Assets/CR/Prefabs/crusher.kingfrost.sword.prefab
+- Assets/CR/Fx/dot.png
+- Assets/CR/Materials/fx_additive.mat
+- Assets/CR/Sounds/crusher_spawn.wav
+- Assets/CR/Sounds/crit_loop.wav
+- Assets/CR/Sounds/kingfrost_greet_1.wav
+Dependencies: []
