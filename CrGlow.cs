@@ -37,9 +37,15 @@ internal sealed class CrGlow
     private static readonly string[] Skip = { "hand", "arm", "invisible", "skin", "body", "muzzle" };
 
     private readonly Dictionary<IntPtr, (Renderer Renderer, Material[] Original, string Style)> _active = new();
+    private readonly HashSet<IntPtr> _plain = new();
 
     internal void Set(IReadOnlyCollection<Renderer> renderers, GlowStyle? style)
     {
+        if (style == null && _active.Count == 0)
+        {
+            return;
+        }
+
         var wanted = new HashSet<IntPtr>();
         if (style is { } chosen)
         {
@@ -51,7 +57,8 @@ internal sealed class CrGlow
                 }
 
                 wanted.Add(renderer.Pointer);
-                if (_active.TryGetValue(renderer.Pointer, out var entry) && entry.Style == chosen.Key)
+                if (_active.TryGetValue(renderer.Pointer, out var entry) && entry.Style == chosen.Key
+                    || _plain.Contains(renderer.Pointer))
                 {
                     continue;
                 }
@@ -74,6 +81,12 @@ internal sealed class CrGlow
 
                 if (!any)
                 {
+                    if (_plain.Count > 256)
+                    {
+                        _plain.Clear();
+                    }
+
+                    _plain.Add(renderer.Pointer);
                     continue;
                 }
 

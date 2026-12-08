@@ -104,7 +104,85 @@ internal sealed class CrSnapshot
     public int MusicSeq { get; set; }
     public float MusicTime { get; set; }
     public List<CrPlayerState> Players { get; set; } = new();
-    public List<int> Broken { get; set; } = new();
+    /// <summary>Broken pieces as ranges ("3-9,12"); null when this snapshot carries no rubble update.</summary>
+    public string Rubble { get; set; }
+}
+
+internal static class CrRubble
+{
+    internal static string Encode(IEnumerable<int> ids)
+    {
+        var text = new System.Text.StringBuilder();
+        int start = -1;
+        int last = -2;
+        foreach (int id in ids.Where(id => id >= 0).Distinct().OrderBy(id => id))
+        {
+            if (id == last + 1)
+            {
+                last = id;
+                continue;
+            }
+
+            Append(text, start, last);
+            start = last = id;
+        }
+
+        Append(text, start, last);
+        return text.ToString();
+    }
+
+    internal static HashSet<int> Decode(string text)
+    {
+        var ids = new HashSet<int>();
+        if (string.IsNullOrEmpty(text))
+        {
+            return ids;
+        }
+
+        foreach (string part in text.Split(','))
+        {
+            int dash = part.IndexOf('-');
+            if (dash < 0)
+            {
+                if (int.TryParse(part, out int single) && single >= 0)
+                {
+                    ids.Add(single);
+                }
+
+                continue;
+            }
+
+            if (int.TryParse(part.AsSpan(0, dash), out int from) && int.TryParse(part.AsSpan(dash + 1), out int to)
+                && from >= 0 && to >= from && to - from < 1_000_000)
+            {
+                for (int id = from; id <= to; id++)
+                {
+                    ids.Add(id);
+                }
+            }
+        }
+
+        return ids;
+    }
+
+    private static void Append(System.Text.StringBuilder text, int start, int last)
+    {
+        if (start < 0)
+        {
+            return;
+        }
+
+        if (text.Length > 0)
+        {
+            text.Append(',');
+        }
+
+        text.Append(start);
+        if (last > start)
+        {
+            text.Append('-').Append(last);
+        }
+    }
 }
 
 internal sealed class CrPlayerState

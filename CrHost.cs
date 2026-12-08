@@ -64,6 +64,11 @@ internal sealed class CrHost
     private CrPhase _phase;
     private float _phaseEnds;
     private float _nextBroadcast;
+    private const float RubbleInterval = 1f;
+    private const float MinBroadcastGap = 0.1f;
+    private float _rubbleAt;
+    private int _rubbleClients = -1;
+    private float _lastBroadcast = float.MinValue;
     private int _round;
     private int _crusher = -1;
     private int _lastCrusher = -1;
@@ -194,7 +199,7 @@ internal sealed class CrHost
         }
 
         Music(now);
-        if (now >= _nextBroadcast)
+        if (now >= _nextBroadcast && now - _lastBroadcast >= MinBroadcastGap)
         {
             Broadcast(now);
         }
@@ -1053,6 +1058,7 @@ internal sealed class CrHost
     private void Broadcast(float now)
     {
         _nextBroadcast = now + 0.25f;
+        _lastBroadcast = now;
         try
         {
             NativeTeams(_phase is CrPhase.Playing or CrPhase.Ended);
@@ -1087,7 +1093,7 @@ internal sealed class CrHost
             Music = _music,
             MusicSeq = _musicSeq,
             MusicTime = _music > 0 ? now - _musicStart : 0f,
-            Broken = _broken.ToList()
+            Rubble = RubbleUpdate(now)
         };
 
         foreach (var (id, name) in _names)
@@ -1107,5 +1113,20 @@ internal sealed class CrHost
         }
 
         CrChannel.ToAll(_manager, CrMessage.Snapshot(state));
+    }
+
+    // Breaks reach clients at once through "break" events; the full rubble list only reconciles late joiners and
+    // lost packets, so it rides along about once a second instead of in every snapshot.
+    private string RubbleUpdate(float now)
+    {
+        int clients = _manager && _manager.ServerManager.Started ? _manager.ServerManager.Clients.Count : 0;
+        if (now < _rubbleAt && clients == _rubbleClients)
+        {
+            return null;
+        }
+
+        _rubbleAt = now + RubbleInterval;
+        _rubbleClients = clients;
+        return CrRubble.Encode(_broken);
     }
 }

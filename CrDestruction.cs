@@ -11,8 +11,8 @@ internal static class CrDestruction
 {
     private const float MinSize = 0.3f;
     private const float MaxSize = 16f;
-    private const float ChunkLife = 8f;
-    private const int MaxChunks = 320;
+    private const float ChunkLife = 6f;
+    private const int MaxChunks = 160;
     private const float ShardTarget = 20f;
     private const float Budget = 0.004f;
     private const float Shade = 0.62f;

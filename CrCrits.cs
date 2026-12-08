@@ -13,6 +13,8 @@ internal sealed class CrCrits
     private readonly Dictionary<int, (AudioSource Source, bool Local, int Level)> _loops = new();
     private readonly Dictionary<IntPtr, Transform> _thirdPerson = new();
     private float _nextBolt;
+    private readonly Dictionary<(IntPtr Avatar, bool First), (List<Renderer> Renderers, float Until)> _renderers = new();
+    private const float RendererRefresh = 0.5f;
 
     internal void Update(CrView view)
     {
@@ -34,8 +36,8 @@ internal sealed class CrCrits
                 }
 
                 bool local = avatar.IsOwner;
-                List<Renderer> third = ThirdPerson(avatar);
-                List<Renderer> first = local ? FirstPerson(avatar) : new List<Renderer>();
+                List<Renderer> third = Cached(avatar, false, now);
+                List<Renderer> first = local ? Cached(avatar, true, now) : new List<Renderer>();
                 bool outside = !local || (!first.Any(renderer => renderer && renderer.isVisible) && third.Any(renderer => renderer && renderer.isVisible));
                 List<Renderer> renderers = local ? first.Concat(third).ToList() : third;
                 bool blue = player.Team == CrTeam.B;
@@ -69,8 +71,29 @@ internal sealed class CrCrits
         }
     }
 
+    // Walking the weapon hierarchy for every critting player every frame was a steady cost during crits; the
+    // renderer lists only change when weapons are switched, so they are refreshed twice a second.
+    private List<Renderer> Cached(PlayerNetworkController avatar, bool first, float now)
+    {
+        var key = (avatar.Pointer, first);
+        if (_renderers.TryGetValue(key, out var entry) && now < entry.Until && entry.Renderers.All(renderer => renderer))
+        {
+            return entry.Renderers;
+        }
+
+        if (_renderers.Count > 64)
+        {
+            _renderers.Clear();
+        }
+
+        List<Renderer> renderers = first ? FirstPerson(avatar) : ThirdPerson(avatar);
+        _renderers[key] = (renderers, now + RendererRefresh);
+        return renderers;
+    }
+
     internal void Clear()
     {
+        _renderers.Clear();
         foreach (CrGlow glow in _glows.Values)
         {
             glow.Clear();

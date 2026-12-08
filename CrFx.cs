@@ -42,6 +42,8 @@ internal static class CrFx
     private static readonly List<Particle> Pool = new();
     private static readonly Dictionary<string, Material> Materials = new(StringComparer.Ordinal);
     private static MaterialPropertyBlock _block;
+    private static readonly int ColorId = Shader.PropertyToID("_Color");
+    private static readonly int FrameId = Shader.PropertyToID("_MainTex_ST");
     private static GameObject _root;
     private static Mesh _quad;
     private static int _next;
@@ -216,8 +218,8 @@ internal static class CrFx
             Color color = particle.Color;
             color.a *= Mathf.Clamp01(fade);
             _block.Clear();
-            _block.SetColor("_Color", color);
-            _block.SetVector("_MainTex_ST", particle.Frame);
+            _block.SetColor(ColorId, color);
+            _block.SetVector(FrameId, particle.Frame);
             particle.Renderer.SetPropertyBlock(_block);
         }
     }

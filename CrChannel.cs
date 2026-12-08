@@ -95,7 +95,7 @@ internal static class CrChannel
 
         if (manager.ServerManager.Clients.TryGetValue(clientId, out NetworkConnection target) && target != null && target.IsAuthenticated)
         {
-            Send(manager, message, target, toServer: false);
+            Send(manager, message, new List<NetworkConnection> { target }, toServer: false);
         }
     }
 
@@ -107,18 +107,26 @@ internal static class CrChannel
         }
 
         int local = GameAccess.LocalId;
+        var targets = new List<NetworkConnection>();
         foreach (NetworkConnection client in manager.ServerManager.Clients.Values)
         {
             if (client.IsAuthenticated && client.ClientId != local)
             {
-                Send(manager, message, client, toServer: false);
+                targets.Add(client);
             }
+        }
+
+        if (targets.Count > 0)
+        {
+            Send(manager, message, targets, toServer: false);
         }
 
         ReceivedByClient?.Invoke(message);
     }
 
-    private static void Send(NetworkManager manager, CrMessage message, NetworkConnection target, bool toServer)
+    // The message is serialized once and the same packet goes to every target; a snapshot used to be re-encoded
+    // for each client, many times a second while the crusher was being hit.
+    private static void Send(NetworkManager manager, CrMessage message, List<NetworkConnection> targets, bool toServer)
     {
         string json = JsonSerializer.Serialize(message, Json);
         int size = Encoding.UTF8.GetByteCount(json);
@@ -137,18 +145,27 @@ internal static class CrChannel
         PooledWriter writer = WriterPool.Retrieve();
         try
         {
-            body.WriteString(json);
-            writer.WritePacketIdUnpacked(PacketId.Broadcast);
-            writer.WriteUInt16(BroadcastId);
-            writer.WriteInt32(body.Length);
-            writer.WriteArraySegment(body.GetArraySegment());
+            Write(body, writer, json);
+            int padding = SplitPadding(manager, writer.Length);
+            if (padding > 0 && size + padding <= MaxBytes)
+            {
+                writer.Store();
+                body.Store();
+                body = WriterPool.Retrieve();
+                writer = WriterPool.Retrieve();
+                Write(body, writer, json + new string(' ', padding));
+            }
+
             if (toServer)
             {
                 manager.TransportManager.SendToServer((byte)Channel.Reliable, writer.GetArraySegment(), DataOrderType.Default);
             }
             else
             {
-                manager.TransportManager.SendToClient((byte)Channel.Reliable, writer.GetArraySegment(), target, DataOrderType.Default);
+                foreach (NetworkConnection target in targets)
+                {
+                    manager.TransportManager.SendToClient((byte)Channel.Reliable, writer.GetArraySegment(), target, DataOrderType.Default);
+                }
             }
         }
         finally
@@ -156,6 +173,37 @@ internal static class CrChannel
             writer.Store();
             body.Store();
         }
+    }
+
+    private static void Write(PooledWriter body, PooledWriter writer, string json)
+    {
+        body.WriteString(json);
+        writer.WritePacketIdUnpacked(PacketId.Broadcast);
+        writer.WriteUInt16(BroadcastId);
+        writer.WriteInt32(body.Length);
+        writer.WriteArraySegment(body.GetArraySegment());
+    }
+
+    // Same workaround NullServers applies to its own packets: a reliable message a few bytes under the split size
+    // is sent unsplit and does not fit the relay once headers are added, which stalls the reliable channel for
+    // that player. Padding it past the split size makes FishNet split it.
+    private static int SplitPadding(NetworkManager manager, int length)
+    {
+        int split = 1200;
+        try
+        {
+            var sizes = manager.TransportManager._lowestMtus;
+            if (sizes != null && (int)Channel.Reliable < sizes.Length && sizes[(int)Channel.Reliable] > 0)
+            {
+                split = Math.Min(sizes[(int)Channel.Reliable], 65536);
+            }
+        }
+        catch (Il2CppInterop.Runtime.Il2CppException)
+        {
+        }
+
+        int safe = Math.Clamp(split, 512, 1200) - 8;
+        return safe > 0 && split >= safe && length > safe && length <= split ? split + 1 - length : 0;
     }
 
     internal static bool Read(PooledReader reader, out CrMessage message)

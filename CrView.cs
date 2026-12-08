@@ -65,8 +65,12 @@ internal sealed class CrView
             case "state" when message.State != null:
                 State = message.State;
                 _received = Time.time;
-                Step("rubble", () => CrDestruction.Sync(new HashSet<int>(State.Broken ?? new List<int>()),
-                    id => _predicted.TryGetValue(id, out float at) && Time.time - at < 2f));
+                if (State.Rubble != null)
+                {
+                    Step("rubble", () => CrDestruction.Sync(CrRubble.Decode(State.Rubble),
+                        id => _predicted.TryGetValue(id, out float at) && Time.time - at < 2f));
+                }
+
                 break;
             case "teleport":
                 GameAccess.Teleport(GameAccess.LocalAvatar(), message.Point, Quaternion.Euler(0f, message.A, 0f));
